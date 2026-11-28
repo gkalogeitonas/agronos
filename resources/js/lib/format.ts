@@ -12,6 +12,10 @@ export const formatReading = (value: string | number | null | undefined, unit = 
     return unit ? `${rounded} ${unit}` : String(rounded);
 };
 
+/** A crop with its variety, such as "Olive · Koroneiki"; an en dash when there is no crop. */
+export const formatCrop = (crop: { name: string; variety: string | null } | null | undefined): string =>
+    crop ? (crop.variety ? `${crop.name} · ${crop.variety}` : crop.name) : '–';
+
 export const formatSignal = (dbm: number | null | undefined): string => (dbm === null || dbm === undefined ? '–' : `${dbm} dBm`);
 
 /** Threshold comes from the backend (`config/agronos.php`) via the shared `lowBatteryPercent` prop. */

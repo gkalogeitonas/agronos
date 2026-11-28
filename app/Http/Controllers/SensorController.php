@@ -13,6 +13,7 @@ use App\Models\Device;
 use App\Models\Farm;
 use App\Models\Sensor;
 use App\Scopes\TenantScope;
+use App\Services\SensorCrops;
 use App\Services\TimeSeries\SensorTimeSeriesService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -63,11 +64,13 @@ class SensorController extends Controller
             ->orderBy('sensors.id')
             ->paginate(self::SENSORS_PER_PAGE)
             ->withQueryString();
+        $pageSensors = new Collection($sensors->items());
+        app(SensorCrops::class)->load($pageSensors);
 
         $farms = Farm::query()->orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('Sensors/Index', [
-            'sensors' => $sensors->items(),
+            'sensors' => SensorResource::collection($pageSensors)->resolve(),
             'pagination' => $this->paginationMeta($sensors),
             'filters' => $filters,
             'groupCounts' => $this->sensorGroupCounts($filtered, $filters['group'], $farms),
@@ -135,6 +138,7 @@ class SensorController extends Controller
     {
         $this->authorize('view', $sensor);
         $sensor->load('device.farm', 'zone:id,name');
+        app(SensorCrops::class)->load($sensor);
 
         // Prepare time-series service; defer heavy/time-series work so initial page is fast
         $ts = app(SensorTimeSeriesService::class);
