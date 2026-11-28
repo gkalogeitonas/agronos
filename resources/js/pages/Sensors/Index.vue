@@ -13,7 +13,7 @@ import { useLiveSensorReadings } from '@/composables/useLiveSensorReadings';
 import { useTimestamp } from '@/composables/useTimestamp';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { deviceStatusOptions, sensorTypeLabel, sensorUnit } from '@/lib/enums';
-import { formatReading } from '@/lib/format';
+import { formatCrop, formatReading } from '@/lib/format';
 import { type BreadcrumbItem, type FarmOption, type Pagination } from '@/types';
 import type { Sensor } from '@/types/sensor';
 import { Head, Link, router } from '@inertiajs/vue3';
@@ -96,6 +96,7 @@ const groups = computed(() => {
                 id: sensor.id,
                 name: sensor.name,
                 context: groupBy.value === 'farm' ? sensorTypeLabel(sensor.type) : farmName(sensorFarmId(sensor)),
+                crop: formatCrop(sensor.crop),
                 latest: formatReading(liveReadings[sensor.id]?.value, sensorUnit(sensor.type)),
                 seen: formatAge(liveReadings[sensor.id]?.time),
                 status: sensorStatus(sensor),
@@ -107,6 +108,7 @@ const groups = computed(() => {
 const columns = computed<DataTableColumn[]>(() => [
     { key: 'name', label: 'Sensor', width: '2fr' },
     { key: 'context', label: groupBy.value === 'farm' ? 'Type' : 'Farm', width: '1.4fr' },
+    { key: 'crop', label: 'Crop', width: '1.4fr' },
     { key: 'latest', label: 'Latest', mono: true },
     { key: 'seen', label: 'Last seen', mono: true },
     { key: 'status', label: 'Status' },

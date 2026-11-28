@@ -13,16 +13,17 @@ import { Button } from '@/components/ui/button';
 import useTimestamp from '@/composables/useTimestamp';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { sensorTypeLabel } from '@/lib/enums';
-import { formatReading } from '@/lib/format';
+import { formatCrop, formatReading } from '@/lib/format';
 import { sensorColors, signalColors } from '@/lib/theme';
 import { type BreadcrumbItem } from '@/types';
+import type { SensorCrop } from '@/types/sensor';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { useEcho } from '@laravel/echo-vue';
 import type { Polygon } from 'geojson';
 import { Pencil } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-/** Shape of App\Http\Resources\SensorResource with `device.farm` and `zone` loaded; `farm` is the device's farm, null while it is unassigned. */
+/** Shape of App\Http\Resources\SensorResource with `device.farm`, `zone` and `crop` loaded; `farm` is the device's farm, null while it is unassigned. */
 interface SensorDetail {
     id: number;
     name: string | null;
@@ -31,6 +32,7 @@ interface SensorDetail {
     device: { id: number; uuid: string } | null;
     farm: { id: number; name: string; coordinates: Polygon | null } | null;
     zone: { id: number; name: string } | null;
+    crop: SensorCrop | null;
     lat: number | string | null;
     lon: number | string | null;
     last_reading: number | string | null;
@@ -103,6 +105,7 @@ const sensorInfo = computed<DescriptionItem[]>(() => [
     { label: 'Type', value: sensorTypeLabel(props.sensor.type) },
     { key: 'farm', label: 'Farm', value: props.sensor.farm?.name },
     { label: 'Zone', value: props.sensor.zone?.name ?? 'No zone' },
+    { label: 'Crop', value: props.sensor.crop ? formatCrop(props.sensor.crop) : 'No crop' },
     { label: 'Coordinates', value: `${props.sensor.lat ?? '–'}, ${props.sensor.lon ?? '–'}`, mono: true },
 ]);
 

@@ -7,12 +7,14 @@ use App\Enums\FarmHealth;
 use App\Http\Requests\FarmRequest;
 use App\Http\Resources\AlertResource;
 use App\Http\Resources\DeviceResource;
+use App\Http\Resources\SensorResource;
 use App\Models\Alert;
 use App\Models\Crop;
 use App\Models\Farm;
 use App\Models\Planting;
 use App\Models\Zone;
 use App\Services\FarmOverviewService;
+use App\Services\SensorCrops;
 use App\Services\TimeSeries\FarmTimeSeriesService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
@@ -75,6 +77,7 @@ class FarmController extends Controller
         $this->authorize('view', $farm);
         $this->authorize('viewAny', Alert::class);
         $sensors = $farm->sensors()->farmRelevant()->with('zone:id,name')->orderBy('sensors.name')->limit(self::SHOW_PAGE_LIST_LIMIT)->get();
+        app(SensorCrops::class)->load($sensors);
         $sensorLocations = $farm->sensors()->farmRelevant()->get(['sensors.id', 'sensors.name', 'sensors.lat', 'sensors.lon']);
 
         // Calculate sensor statistics from database (exclude internal-only types)
@@ -116,7 +119,7 @@ class FarmController extends Controller
 
         return Inertia::render('Farms/Show', [
             'farm' => $farm,
-            'sensors' => $sensors,
+            'sensors' => SensorResource::collection($sensors)->resolve(),
             'sensorLocations' => $sensorLocations->map->only(['id', 'name', 'lat', 'lon'])->values(),
             'devices' => DeviceResource::collection($devices)->resolve(),
             'devicesTotal' => $farm->devices()->count(),
