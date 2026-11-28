@@ -24,7 +24,7 @@ class SensorCrops
     /**
      * @param  Collection<int, Sensor>|Sensor  $sensors
      */
-    public function load(Collection|Sensor $sensors, ?CarbonInterface $today = null): void
+    public function load(Collection|Sensor $sensors): void
     {
         $sensors = $sensors instanceof Sensor ? new Collection([$sensors]) : $sensors;
 
@@ -34,15 +34,13 @@ class SensorCrops
 
         $sensors->loadMissing('device:id,farm_id');
 
-        $placed = $sensors->filter(fn (Sensor $sensor): bool => $this->farmIdOf($sensor) !== null
-            && SensorType::tryFrom((string) $sensor->type)?->isFarmRelevant() === true);
+        $placed = $sensors->filter(fn (Sensor $sensor): bool => $this->hasCrop($sensor));
+        $plantings = $placed->isEmpty() ? new Collection : $this->currentPlantings($placed, now()->startOfDay());
 
-        $plantings = $placed->isEmpty() ? new Collection : $this->currentPlantings($placed, $today ?? now()->startOfDay());
-
-        $sensors->each(function (Sensor $sensor) use ($placed, $plantings): void {
+        $sensors->each(function (Sensor $sensor) use ($plantings): void {
             $planting = null;
 
-            if ($placed->contains($sensor)) {
+            if ($this->hasCrop($sensor)) {
                 $onFarm = $plantings->where('farm_id', $this->farmIdOf($sensor));
                 $planting = ($sensor->zone_id !== null ? $onFarm->firstWhere('zone_id', $sensor->zone_id) : null)
                     ?? $onFarm->firstWhere('zone_id', null);
@@ -63,12 +61,21 @@ class SensorCrops
         $farmIds = $sensors->map(fn (Sensor $sensor): ?int => $this->farmIdOf($sensor))->unique()->values()->all();
         $zoneIds = $sensors->pluck('zone_id')->filter()->unique()->values()->all();
 
-        return Planting::allTenants()
+        return Planting::query()
             ->whereIn('farm_id', $farmIds)
             ->where(fn (Builder $query) => $query->whereNull('zone_id')->orWhereIn('zone_id', $zoneIds))
             ->currentOn($today)
-            ->with(['crop' => fn ($query) => $query->withoutGlobalScopes()->select(['id', 'name'])])
+            ->with('crop:id,name')
             ->get(['id', 'farm_id', 'zone_id', 'crop_id', 'variety']);
+    }
+
+    /**
+     * Whether the sensor can have a crop: it measures the farm (not a diagnostic type) and its device is on a farm.
+     */
+    private function hasCrop(Sensor $sensor): bool
+    {
+        return $this->farmIdOf($sensor) !== null
+            && SensorType::tryFrom((string) $sensor->type)?->isFarmRelevant() === true;
     }
 
     private function farmIdOf(Sensor $sensor): ?int

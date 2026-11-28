@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\SensorType;
+use App\Models\Planting;
 use App\Models\Sensor;
 use App\Services\SensorCrops;
 use Illuminate\Http\Request;
@@ -35,13 +36,10 @@ class SensorResource extends JsonResource
                 fn () => $this->device?->farm?->only(['id', 'name', 'coordinates']),
             ),
             'zone' => $this->whenLoaded('zone', fn () => $this->zone?->only(['id', 'name'])),
-            'crop' => $this->when(
-                $this->relationLoaded(SensorCrops::RELATION),
-                fn () => $this->getRelation(SensorCrops::RELATION) === null ? null : [
-                    'name' => $this->getRelation(SensorCrops::RELATION)->crop->name,
-                    'variety' => $this->getRelation(SensorCrops::RELATION)->variety,
-                ],
-            ),
+            'crop' => $this->whenLoaded(SensorCrops::RELATION, fn (Planting $planting) => [
+                'name' => $planting->crop->name,
+                'variety' => $planting->variety,
+            ]),
             'lat' => $this->lat,
             'lon' => $this->lon,
             'last_reading' => $this->last_reading,

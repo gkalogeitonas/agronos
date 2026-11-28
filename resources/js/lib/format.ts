@@ -1,4 +1,5 @@
 import type { AppPageProps } from '@/types';
+import type { SensorCrop } from '@/types/sensor';
 import { usePage } from '@inertiajs/vue3';
 
 /**
@@ -13,7 +14,7 @@ export const formatReading = (value: string | number | null | undefined, unit = 
 };
 
 /** A crop with its variety, such as "Olive · Koroneiki"; an en dash when there is no crop. */
-export const formatCrop = (crop: { name: string; variety: string | null } | null | undefined): string =>
+export const formatCrop = (crop: SensorCrop | null | undefined): string =>
     crop ? (crop.variety ? `${crop.name} · ${crop.variety}` : crop.name) : '–';
 
 export const formatSignal = (dbm: number | null | undefined): string => (dbm === null || dbm === undefined ? '–' : `${dbm} dBm`);
