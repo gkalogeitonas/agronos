@@ -20,7 +20,9 @@ const metrics = computed(() => [
     <article class="flex flex-[1_1_300px] flex-col gap-4 rounded-xl border bg-card p-5">
         <div class="flex items-start justify-between gap-3">
             <div class="flex min-w-0 flex-col gap-0.5">
-                <h3 class="m-0 truncate text-xl font-bold">{{ farm.name }}</h3>
+                <h3 class="m-0 truncate text-xl font-bold">
+                    <Link :href="route('farms.show', farm.id)" class="hover:underline">{{ farm.name }}</Link>
+                </h3>
                 <div class="font-mono text-xs text-muted-foreground">
                     {{ farm.location ?? 'No location' }} · {{ farm.zones }} {{ farm.zones === 1 ? 'zone' : 'zones' }}
                 </div>
