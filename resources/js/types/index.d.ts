@@ -81,6 +81,8 @@ export interface FarmSummary {
     openAlerts: number;
     moisture: number | null;
     temperature: number | null;
+    /** Names of the distinct crops growing on the farm today, on the whole farm or its zones; empty when none. */
+    crops: string[];
 }
 
 /** Page position and links of a server-paginated list, shaped by `Controller::paginationMeta()`. */

@@ -59,7 +59,7 @@ it('shows the real open alerts of a farm on the farms list and the farm detail',
         ->assertDontSee('SAMPLE DATA')
         ->assertNoJavaScriptErrors();
 
-    expect($list->text('[role="row"]:nth-child(2) [role="cell"]:nth-child(5)'))->toBe('1');
+    expect($list->text('[role="row"]:nth-child(2) [role="cell"]:nth-child(6)'))->toBe('1');
 
     visit(route('farms.show', $farm, absolute: false))
         ->assertSee('Pump shed · North Orchard · 12 min ago')

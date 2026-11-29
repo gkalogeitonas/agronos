@@ -9,6 +9,7 @@ import PageHeader from '@/components/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { formatCrops } from '@/lib/format';
 import { type BreadcrumbItem, type FarmSummary } from '@/types';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -25,6 +26,7 @@ const health = ref<FarmSummary['health'] | 'all'>('all');
 
 const columns: DataTableColumn[] = [
     { key: 'name', label: 'Farm', width: '2.2fr' },
+    { key: 'crops', label: 'Crops', width: '1.4fr' },
     { key: 'health', label: 'Health', width: '1fr' },
     { key: 'zones', label: 'Zones', width: '0.8fr', mono: true },
     { key: 'devices', label: 'Devices', width: '1fr', mono: true },
@@ -40,6 +42,7 @@ const rows = computed(() => {
         .filter((farm) => query === '' || `${farm.name} ${farm.location ?? ''}`.toLowerCase().includes(query))
         .map((farm) => ({
             ...farm,
+            crops: formatCrops(farm.crops),
             devices: `${farm.devicesOnline} / ${farm.devicesTotal}`,
             alerts: farm.openAlerts,
             actions: null,
@@ -70,7 +73,7 @@ const rows = computed(() => {
                     <span class="font-mono text-meta text-muted-foreground">{{ rows.length }} of {{ farms.length }} farms</span>
                 </div>
 
-                <DataTable :columns="columns" :rows="rows" row-key="id" min-width="760px" empty-text="No farms match these filters.">
+                <DataTable :columns="columns" :rows="rows" row-key="id" min-width="880px" empty-text="No farms match these filters.">
                     <template #cell-name="{ row }">
                         <span class="flex flex-col gap-0.5">
                             <Link :href="route('farms.show', row.id)" class="font-semibold text-foreground hover:text-info">{{ row.name }}</Link>

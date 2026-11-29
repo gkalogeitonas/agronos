@@ -17,6 +17,9 @@ export const formatReading = (value: string | number | null | undefined, unit = 
 export const formatCrop = (crop: SensorCrop | null | undefined): string =>
     crop ? (crop.variety ? `${crop.name} · ${crop.variety}` : crop.name) : '–';
 
+/** A farm's current crops as one line, such as `Olive, Tomato`; `–` when none. */
+export const formatCrops = (crops: string[]): string => (crops.length > 0 ? crops.join(', ') : '–');
+
 export const formatSignal = (dbm: number | null | undefined): string => (dbm === null || dbm === undefined ? '–' : `${dbm} dBm`);
 
 /** Threshold comes from the backend (`config/agronos.php`) via the shared `lowBatteryPercent` prop. */
