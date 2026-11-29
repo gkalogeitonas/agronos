@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import StatusBadge from '@/components/agronos/StatusBadge.vue';
-import { formatReading } from '@/lib/format';
+import { formatCrops, formatReading } from '@/lib/format';
 import type { FarmSummary } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -26,6 +26,7 @@ const metrics = computed(() => [
                 <div class="font-mono text-xs text-muted-foreground">
                     {{ farm.location ?? 'No location' }} · {{ farm.zones }} {{ farm.zones === 1 ? 'zone' : 'zones' }}
                 </div>
+                <div v-if="farm.crops.length > 0" class="truncate text-sm text-muted-foreground">{{ formatCrops(farm.crops) }}</div>
             </div>
             <StatusBadge :status="farm.healthLabel" />
         </div>
